@@ -27,10 +27,10 @@ This repository contains the project's documentation website. The first part of 
 5. [Research objectives](#5-research-objectives)
 6. [Research gaps and contributions](#6-research-gaps-and-contributions)
 7. [System architecture](#7-system-architecture)
-8. [Stage I: Behavioural data acquisition](#8-stage-i-behavioural-data-acquisition)
-9. [Stage II: Impact quantification and ATT&CK–D3FEND mapping](#9-stage-ii-impact-quantification-and-attckd3fend-mapping)
-10. [Stage III: Cooperative co-evolutionary defense optimisation](#10-stage-iii-cooperative-co-evolutionary-defense-optimisation)
-11. [Stage IV: Output and evaluation](#11-stage-iv-output-and-evaluation)
+8. [Block I: Malware analysis](#8-block-i-malware-analysis)
+9. [Block I (continued): Impact quantification and TTP mapping](#9-block-i-continued-impact-quantification-and-ttp-mapping)
+10. [Block II: Attack–defense co-evolution (CCEA)](#10-block-ii-attackdefense-co-evolution-ccea)
+11. [Block III: Output, and how it is evaluated](#11-block-iii-output-and-how-it-is-evaluated)
 12. [From Phase 1 to Phase 2](#12-from-phase-1-to-phase-2)
 13. [Scope, assumptions and limitations](#13-scope-assumptions-and-limitations)
 14. [Future work](#14-future-work)
@@ -147,27 +147,30 @@ These gaps describe the specific integration this project addresses. Earlier wor
 3. Integration of signature impact quantification with residual severity.
 4. Attack–defense assessment through a Residual_Severity module (CSV or LLM mode).
 5. CCEA-based optimization of defense combinations.
-6. Attack evolution: a second CCEA swaps signatures for related ones, and the defense CCEA answers every evolved sample.
+6. Attack–defense co-evolution: an Attack CCEA swaps signatures for related ones, the Defense CCEA answers every evolved sample, and the two are coupled adversarially through the defense score F.
 7. Experimental evaluation of both the severity estimation and the optimization.
 
 ## 7. System architecture
 
-The framework has four stages. The full diagram is on the [System Architecture](https://defensiq.vercel.app/methodology/architecture/) page (`public/images/architecture.png`).
+The evolutionary decision-making framework has three blocks. The full diagram is on the [System Architecture](https://defensiq.vercel.app/methodology/architecture/) page (`public/images/architecture.png`).
 
 ```
- I. Behavioural Data        II. Impact Quantification     III. Cooperative Co-Evolutionary      IV. Output and
-    Acquisition                 & ATT&CK–D3FEND Mapping        Defense Optimisation (CCEA)          Evaluation
- ┌──────────────────┐       ┌──────────────────────┐      ┌───────────────────────────────┐     ┌────────────────────┐
- │ Malware corpus   │       │ Impact scores        │      │ Population initialisation     │     │ Best combination   │
- │ Validation/dedup │ σ_k → │ A_k ∈ [1,35]         │ P_k, │ Selection & variation  ──► C  │ C*→ │ C*, F*             │
- │ Cuckoo Sandbox   │       │ σ_k → t_k (ATT&CK)   │ A_k  │ Fitness (Residual_Severity)   │     │ MSS before / after │
- │ JSON report parse│       │ t_k → mitigation     │ ───► │ Credit assignment             │     │ CCEA vs. random    │
- │ Triggered S_h    │       │ → D3FEND pool P_k    │      │ Elitist replacement           │     │ Statistical tests  │
- └──────────────────┘       └──────────────────────┘      │ Termination check ─(no)─┐     │     └────────────────────┘
-                                                          └─────────────────────────┴─────┘
+ I. Malware Analysis and       II. Attack–Defense Co-evolution (CCEA)                         III. Output
+    Knowledge Mapping
+ ┌──────────────────────┐     ┌─────────────────────────────────────────────────────────┐    ┌──────────────────┐
+ │ 1. Malware analysis  │     │ Population  ┌ Attack CCEA (minimises F) ────────────┐   │    │ 1. Recommended   │
+ │    (Cuckoo Sandbox)  │     │ initializ-  │ attack population → selection &       │   │    │    defense C*    │
+ │    → S_h             │  D  │ ation ──────┤ variation ← attack credit 1 − F*(A_g) │─┐ │ C* │                  │
+ │ 2. Impact quantifi-  │ ──► │             └──────── A_g ↓        ↑ F*(A_g) ───────┘ ├►│──► │ 2. Severity      │
+ │    cation (MAGIC) A_k│     │             ┌ Defense CCEA (maximises F) ───────────┐ │ │    │    reduction:    │
+ │ 3. TTP mapping       │     │             │ 1. selection & variation → 2. fitness │─┘ │    │    IS vs RA(C*)  │
+ │    σ→t→M→P_k         │     │             │ (RS estimator) → 3. credit & best     │   │    │    (= F*)        │
+ └──────────────────────┘     │             └───────────────────────────────────────┘   │    └──────────────────┘
+                              │                       ↓ best attack–defense pair A*, C*, F*   │
+                              └─────────────────────────────────────────────────────────┘
 ```
 
-## 8. Stage I: Behavioural data acquisition
+## 8. Block I: Malware analysis
 
 **Dataset construction**
 
@@ -177,7 +180,7 @@ The framework has four stages. The full diagram is on the [System Architecture](
 | Validation | VirusTotal information |
 | De-duplication | SHA-256 hashing |
 | Classification | Available malware-class labels and online AV-engine scanning; every sample keeps its identifier and class label so each report can be traced back to it |
-| Behavioral analysis | Cuckoo Sandbox |
+| Malware analysis | Cuckoo Sandbox [24], [31] |
 | Output | JSON analysis reports |
 
 **Cuckoo Sandbox.** A host machine schedules tasks and collects results. Each sample runs in an isolated guest virtual machine. The analysis moves through five steps: sample submission → task scheduling → sample execution → telemetry collection → analysis completion. Reports are parsed into API, registry, file and network behavior.
@@ -192,7 +195,7 @@ The framework has four stages. The full diagram is on the [System Architecture](
 | Associated APIs | API names linked to the behavior, where available |
 | Behavioral evidence | Relevant execution actions or indicators from the report |
 
-## 9. Stage II: Impact quantification and ATT&CK–D3FEND mapping
+## 9. Block I (continued): Impact quantification and TTP mapping
 
 ### Signature impact quantification (MAGIC)
 
@@ -236,17 +239,29 @@ Each technique is linked to an ATT&CK mitigation. The mitigation leads to a pool
 | ATT&CK mitigation | M1038 Execution Prevention |
 | D3FEND pool `P_k` | D3-EAL Executable Allowlisting, D3-PSEP Process Segment Execution Prevention |
 
-The output of Stage II is the **candidate dataset D**: one row `(h, σ_k, d, A_k)` for every sample, signature and candidate defense. It currently holds **17 samples and 2,823 rows**.
+The output of Block I is the **candidate dataset D**: one row `(h, σ_k, d, A_k)` for every sample, signature and candidate defense. It currently holds **17 samples and 2,823 rows**.
 
-## 10. Stage III: Cooperative co-evolutionary defense optimisation
+## 10. Block II: Attack–defense co-evolution (CCEA)
 
 ### Representation
 
-- **Attack side:** fixed to the signatures actually observed for the sample, each with its impact score `A_k`.
+- **Attack side:** the signatures of the sample, each with its impact score `A_k`. They are fixed inside one run of the Defense CCEA and evolved by the Attack CCEA (every signature is a slot with a choice set `Ω_k` of related signatures).
 - **Defense side:** one sub-population per signature, whose members are the candidate defenses in `P_k`.
 - **Candidate solution:** a combination `C = {d_1, …, d_N}` with exactly one defense per signature.
 
-The method is *cooperative* co-evolution because the sub-populations are scored together, through the fitness of the combination they form [17].
+Each search is *cooperative* co-evolution because its sub-populations are scored together, through the fitness of the complete solution they form [17], [29].
+
+### Coupling the attack and defense evolutions
+
+The two CCEAs pursue opposite goals, so Block II is an adversarial search:
+
+```text
+C*(A) = argmax_C F(C | A)        best response of the Defense CCEA to sample A
+F*(A) = F(C*(A) | A)
+A*    = argmin_A F*(A)           hardest evolved sample found by the Attack CCEA
+```
+
+The search alternates one attack generation at a time: the Attack CCEA builds an evolved sample `A_g`, the Defense CCEA (unchanged) returns its best response and `F*(A_g)`, and every chosen signature is credited with `1 − F*(A_g)`. Each side is cooperative inside and the two are adversarial towards each other. Algorithms 1 and 2 are on the [CCEA](https://defensiq.vercel.app/methodology/ccea/) and [Attack Evolution](https://defensiq.vercel.app/methodology/attack-evolution/) pages.
 
 ### Selection and variation
 
@@ -260,7 +275,7 @@ Because each combination takes exactly one defense per signature, exploration an
 
 ### Residual_Severity module
 
-The module returns, for every signature–defense pair, `RS(σ_k, d_k)`, an integer where 0 means nothing is left (0–10 in CSV mode, values 0–6 occur; 0–V_k in LLM mode, where V_k is the original Cuckoo severity, 1–6), and a mitigation label (`FULL`, `PARTIAL` or `NONE`).
+The module returns, for every signature–defense pair, `RS(σ_k, d_k)`, an integer from `RS_min` (nothing left) to `RS_max` in CSV mode (0–10, values 0–6 occur) or to `V_k` in LLM mode (the original Cuckoo severity, 1–6), and a mitigation label (`FULL`, `PARTIAL` or `NONE`).
 
 | Mode | Source of RS | Used for |
 |---|---|---|
@@ -274,22 +289,22 @@ In LLM mode the model returns structured JSON, which is validated against a sche
 
 Estimates are benchmarked with:
 - Quadratic Weighted Kappa;
-- normalized MAE (MAE / RS_max, RS_max = 10);
+- normalized MAE (MAE / RS_max);
 - exact-match accuracy and Accuracy@±1;
 - macro-averaged F1 on the mitigation labels.
 
 ### Fitness evaluation
 
 ```text
-AM_k  = ε + (1 − ε) · (A_k − 1) / (A_max − 1)     normalized impact         ∈ [0.03, 1]
-RM_k  = RS_k / RS_max          (CSV mode)          normalized residual sev.  ∈ [0, 1]
-RM_k  = AM_k · RS_k / V_k      (LLM mode)
-IS    = sqrt( (1/N) · Σ_k AM_k² )                  impact severity  (MSS_before)
-RA(C) = sqrt( (1/N) · Σ_k RM_k² )                  residual severity (MSS_after for C*)
-F(C)  = (IS − RA(C)) / IS                          collaborative fitness
+AM_k  = ε + (1 − ε) · (A_k − A_min) / (A_max − A_min)      normalized impact         ∈ [ε, 1]
+RM_k  = (RS_k − RS_min) / (RS_max − RS_min)   (CSV mode)  normalized residual sev.  ∈ [0, 1]
+RM_k  = AM_k · (RS_k − RS_min) / (V_k − RS_min) (LLM mode)
+IS    = sqrt( (1/N) · Σ_k AM_k² )                         impact severity  (MSS_before)
+RA(C) = sqrt( (1/N) · Σ_k RM_k² )                         residual severity (MSS_after for C*)
+F(C|A) = (IS − RA(C)) / IS                                fitness of C against sample A
 ```
 
-`F(C) = 1` means no severity remains. `F(C) = 0` means the defenses leave as much normalized severity as the original impact. The root mean square weights high-severity signatures more heavily than a plain average would.
+The formulas use generic minimum and maximum values, as in the paper; the values of our runs are in the parameter table. `F(C) = 1` means no severity remains. `F(C) = 0` means the defenses leave as much normalized severity as the original impact. The root mean square weights high-severity signatures more heavily than a plain average would.
 
 ### Credit assignment, replacement and termination
 
@@ -299,7 +314,7 @@ for each d in C:
     c(d) ← c(d) + 1             # usage count
 ```
 
-Elitist replacement keeps the best combination `C*` and its fitness `F*`. A stagnation counter `n` counts the generations without improvement. The search stops when **(every candidate has been covered ∧ n ≥ τ) or g = G_max**.
+The best-solution update (elitism) keeps the best combination `C*` and its fitness `F*`. A stagnation counter `n` counts the generations without improvement. The search stops when **(every candidate has been covered ∧ n ≥ τ) or g = G_max**.
 
 ### Parameters
 
@@ -311,13 +326,13 @@ Elitist replacement keeps the best combination `C*` and its fitness `F*`. A stag
 | Mutation probability | p_m | 0.20 |
 | Patience | τ | 20 |
 | Minimum improvement | δ | 10⁻⁸ |
-| Minimum normalized impact | ε | 0.03 |
-| Maximum impact score | A_max | 35 |
-| RS scale upper bound (CSV mode) | RS_max | 10 |
+| Impact floor | ε | 0.03 |
+| Minimum / maximum impact score | A_min, A_max | 1, 35 |
+| Minimum / maximum RS (CSV mode) | RS_min, RS_max | 0, 10 |
 
-## 11. Stage IV: Output and evaluation
+## 11. Block III: Output, and how it is evaluated
 
-**Outputs for each evaluated sample**
+**Outputs of Block III for each sample** (the baseline and statistical tests below belong to the evaluation, not to the architecture)
 
 | Output | Definition | Purpose |
 |---|---|---|
@@ -344,7 +359,7 @@ Elitist replacement keeps the best combination `C*` and its fitness `F*`. A stag
 
 **Case study: Sample02 with MiST-8B.** 144 pairs; 129 assessed, 15 skipped (4 defense names not found in D3FEND). Labels: 2 FULL, 5 PARTIAL, 122 NONE. CCEA reaches F* = 0.060 (94% of the severity remains), against 0.810 for the same sample in CSV mode: the RS source decides the outcome.
 
-**Attack evolution.** A second CCEA swaps signatures for related ones (shared MBC or ATT&CK tags) and the defense CCEA answers every evolved sample. Mean defense score 0.789 on the original and 0.744 on the evolved samples; 12 of 17 evolved samples contain the full signature list of a real ransomware sample in the held-out MLRan dataset. Full details: [Results](https://defensiq.vercel.app/evaluation/results/).
+**Attack–defense co-evolution.** The Attack CCEA swaps signatures for related ones (shared MBC or ATT&CK tags) and the Defense CCEA answers every evolved sample. Mean defense score 0.789 on the original and 0.744 on the evolved samples; 12 of 17 evolved samples contain the full signature list of a real ransomware sample in the held-out MLRan dataset. Full details: [Results](https://defensiq.vercel.app/evaluation/results/).
 
 ## 12. From Phase 1 to Phase 2
 
@@ -393,14 +408,16 @@ All results are limited to the evaluated samples, environment and configuration.
 | `h` | A ransomware sample |
 | `S_h = {σ_1, …, σ_N}` | Triggered signatures of sample `h` |
 | `V_k` | Original Cuckoo severity of `σ_k` (input to MAGIC; scales RS in LLM mode), 1–6 |
-| `A_k ∈ [1, 35]` | Impact score of signature `σ_k` |
+| `A_k ∈ [A_min, A_max]` | Impact score of signature `σ_k` (1–35 for MAGIC) |
 | `t_k` | ATT&CK technique mapped to `σ_k` |
 | `P_k` | Pool of candidate D3FEND defenses for `σ_k` |
 | `D` | Candidate dataset of `(h, σ_k, d, A_k)` rows |
 | `C = {d_1, …, d_N}` | Candidate defense combination |
-| `RS(σ_k, d_k)` | Residual severity of `σ_k` under `d_k`: integer, 0–10 (CSV) or 0–V_k (LLM) |
+| `RS(σ_k, d_k)` | Residual severity of `σ_k` under `d_k`: integer, RS_min–RS_max (CSV, 0–10) or RS_min–V_k (LLM) |
 | `IS`, `RA(C)` | RMS of normalized impact / of normalized residual severity |
-| `F(C)` | Collaborative fitness `(IS − RA) / IS` |
+| `F(C \| A)` | Fitness of `C` against sample `A`: `(IS − RA) / IS` |
+| `Ω_k`, `A_g`, `A*` | Choice set of slot `k`; evolved sample of generation `g`; hardest evolved sample |
+| `C*(A)`, `F*(A)` | Best response of the Defense CCEA to sample `A`, and its fitness |
 | `H(d)`, `c(d)` | Fitness history and usage count of defense `d` |
 | `n`, `τ`, `G_max` | Stagnation counter, patience, generation limit |
 | `C*`, `F*` | Best combination found and its fitness |
@@ -434,6 +451,7 @@ All results are limited to the evaluated samples, environment and configuration.
 28. A. Bashir, Z. U. Shamszaman, Z. Song and T. A. Han, "Co-evolutionary dynamics of attack and defence in cybersecurity," *Knowledge-Based Systems*, 340, 2026.
 29. M. A. Potter and K. A. De Jong, "Cooperative coevolution: An architecture for evolving coadapted subcomponents," *Evolutionary Computation*, 8(1), 2000.
 30. J. Ming et al., "Impeding behavior-based malware analysis via replacement attacks to malware specifications," *J. Comput. Virol. Hack. Tech.*, 13, 2017.
+31. S. Jamalpur, Y. S. Navya, P. Raja, G. Tagore and G. R. K. Rao, "Dynamic malware analysis using Cuckoo Sandbox," *ICICCT 2018*, Coimbatore, India, doi: 10.1109/ICICCT.2018.8473346.
 
 The full list, including technical resources TR-1 to TR-5, is on the [References](https://defensiq.vercel.app/resources/references/) page.
 

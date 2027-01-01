@@ -44,9 +44,11 @@ Exact Wilcoxon p-values.
 
 ### Per-sample results
 
+Sample01 is the sample with SHA-256 hash `9243f83d2b3eeeac0e34fb414cde8680a0a994f92a0e8fc8ec3589d68e941c1f`; the paper refers to it by this hash.
+
 | Sample | N | Σ m<sub>k</sub> | Space | IS | RA(C*) | F* | Random | Gens | Best g |
 |:---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| Sample01 | 26 | 131 | 3.0 × 10¹⁴ | 0.595 | 0.106 | 0.823 | 0.782 | 100 | 81 |
+| Sample01 (`9243f83d…941c1f`) | 26 | 131 | 3.0 × 10¹⁴ | 0.595 | 0.106 | 0.823 | 0.782 | 100 | 81 |
 | Sample02 | 25 | 144 | 1.9 × 10¹⁵ | 0.597 | 0.113 | 0.810 | 0.765 | 75 | 55 |
 | Sample03 | 33 | 187 | 4.9 × 10²¹ | 0.631 | 0.153 | 0.758 | 0.725 | 61 | 41 |
 | Sample04 | 40 | 229 | 1.2 × 10²⁵ | 0.643 | 0.132 | 0.794 | 0.752 | 63 | 43 |
@@ -73,10 +75,10 @@ N = signatures, Σ m<sub>k</sub> = candidate rows, Space = ∏<sub>k</sub> m<sub
   title="Optimization Results" 
   figureNumber="Figure 5.1"
   status="17 samples"
-  caption="(a) Best fitness per sample for random search and CCEA (default and G_max = 2000); (b) CCEA convergence on Sample01, with the best combination found at generation 81; (c) per-sample Malware Severity Score before (grey) and after (crimson) the recommended defenses, with dashed lines marking the means (0.638 → 0.134)."
+  caption="(a) Best fitness per sample for random search and CCEA (default and G_max = 2000); (b) CCEA convergence on Sample01 (hash 9243f83d…941c1f), with the best combination found at generation 81; (c) per-sample Malware Severity Score before (grey) and after (crimson) the recommended defenses, with dashed lines marking the means (0.638 → 0.134)."
 >
   <a class="dq-diagram fit" href="/images/results.png" target="_blank" rel="noopener noreferrer">
-    <img src="/images/results.png" alt="Three panels: best fitness per sample for random search and CCEA; CCEA convergence on Sample01 reaching its best at generation 81; per-sample Malware Severity Score before and after the recommended defenses, with means 0.638 and 0.134." loading="lazy" />
+    <img src="/images/results.png" alt="Three panels: best fitness per sample for random search and CCEA; CCEA convergence on Sample01 (hash 9243f83d…941c1f) reaching its best at generation 81; per-sample Malware Severity Score before and after the recommended defenses, with means 0.638 and 0.134." loading="lazy" />
   </a>
 </WorkflowDiagram>
 
@@ -148,11 +150,11 @@ Within its budget, the search did not select the one reducing candidate for crea
   title="Working Web Prototype" 
   figureNumber="Figure 5.3"
   status="17-sample dataset"
-  caption="Landing and upload screen; aggregate fitness, per-sample tabs, sample statistics (IS, RA, F*) and the convergence chart for Sample01; the recommended combination C* with attack score, residual severity and per-signature fitness. The API runs with its default G_max = 150, so Sample01 stops at generation 101 instead of 100; F* is identical."
+  caption="Landing and upload screen; aggregate fitness, per-sample tabs, sample statistics (IS, RA, F*) and the convergence chart for Sample01 (hash 9243f83d…941c1f); the recommended combination C* with attack score, residual severity and per-signature fitness. The API runs with its default G_max = 150, so Sample01 stops at generation 101 instead of 100; F* is identical."
 >
   <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem;">
     <img src="/images/ui_upload.png" alt="Web prototype landing and upload screen." loading="lazy" />
-    <img src="/images/ui_results.png" alt="Web prototype results view with aggregate fitness, per-sample tabs, sample statistics and the convergence chart for Sample01." loading="lazy" />
+    <img src="/images/ui_results.png" alt="Web prototype results view with aggregate fitness, per-sample tabs, sample statistics and the convergence chart for Sample01 (hash 9243f83d…941c1f)." loading="lazy" />
     <img src="/images/ui_table.png" alt="Web prototype table of the recommended combination with attack score, residual severity and per-signature fitness." loading="lazy" />
   </div>
 </WorkflowDiagram>
@@ -180,7 +182,7 @@ Within its budget, the search did not select the one reducing candidate for crea
 
 | Sample | N | Swapped (rel/rand) | F orig. | F evolved | Gens | Same/Chg/New | Real found | Families |
 |:---|---:|:---:|---:|---:|---:|:---:|---:|---:|
-| Sample01 | 26 | 19 (12/7) | 0.7943 | 0.7587 | 32 | 3/4/19 | 59 | 23 |
+| Sample01 (`9243f83d…941c1f`) | 26 | 19 (12/7) | 0.7943 | 0.7587 | 32 | 3/4/19 | 59 | 23 |
 | Sample02 | 25 | 15 (9/6) | 0.8104 | 0.7680 | 28 | 5/5/15 | 44 | 18 |
 | Sample03 | 33 | 15 (9/6) | 0.7381 | 0.7161 | 65 | 6/12/15 | 79 | 25 |
 | Sample04 | 40 | 17 (10/7) | 0.7788 | 0.7533 | 77 | 12/11/17 | 0 | 0 |

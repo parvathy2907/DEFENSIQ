@@ -1,6 +1,6 @@
 ---
 title: "Attack Evolution"
-description: "The optional attack evolution: a second cooperative co-evolutionary algorithm swaps a sample's signatures for related ones, and the defense CCEA is re-run on every evolved sample."
+description: "The attack side of Block II: the Attack CCEA swaps a sample's signatures for related ones, the Defense CCEA is re-run on every evolved sample, and the two are coupled through the defense score F."
 ---
 
 import PageIntro from '../../../components/PageIntro.astro';
@@ -8,7 +8,7 @@ import WorkflowDiagram from '../../../components/WorkflowDiagram.astro';
 import ReferenceItem from '../../../components/ReferenceItem.astro';
 
 <PageIntro 
-  subtitle="In the defense search the attack side is fixed to the signatures observed in the sandbox run. To test whether the defense generator still works when the malware changes, we evolve the attack with the same cooperative co-evolutionary algorithm, turned around, and re-run the defense CCEA on every evolved sample. The defense code is not changed."
+  subtitle="The attack side of Block II. Inside one run of the Defense CCEA the attack is fixed to the signatures observed in the malware analysis. The Attack CCEA evolves the attack with the same cooperative co-evolutionary algorithm, turned around, and the Defense CCEA is re-run, unchanged, on every evolved sample. The two searches are coupled through the defense score F, which makes Block II an adversarial search."
   note="No new malware code is generated. The attack only swaps signatures for related ones (signatures that share a public MITRE tag), and we observe how the defense search responds."
 />
 
@@ -29,7 +29,7 @@ Figure 3.7 shows the execution; the numbers in the figure are the step numbers b
 <WorkflowDiagram 
   title="Execution Flow of Attack Evolution" 
   figureNumber="Figure 3.7"
-  status="Optional stage"
+  status="Block II · Attack CCEA"
   caption="Execution flow of attack evolution. Steps 3 to 5 are repeated until the stop rule (step 6) is met; the defense CCEA answers every evolved sample."
 >
   <a class="dq-diagram mid" href="/images/attack-evolution-flow.png" target="_blank" rel="noopener noreferrer" aria-label="Open the attack evolution flow at full size">
@@ -46,19 +46,19 @@ A sample is a list of signatures. To evolve it, we give every signature of the s
 
 Two signatures are **related** if they share at least one tag from the Malware Behavior Catalog (MBC) mapping of the Cuckoo signatures [21] or an ATT&CK technique ID [22] written in the Cuckoo signature files. This gives 31 groups of related signatures; 67 of the 91 signatures that have defense data have at least one related signature. If a signature has no related signature, its slot gets four random signatures from the pool of 91, drawn once at the start and kept for the whole run.
 
-One evolved sample is built by taking exactly one choice from every slot (Figure 3.8). For example, in Sample01 the slot of `creates_hidden_file` can be filled by itself, `stealth_hiddenfile` or `stealth_hidden_extension`, because these signatures share the ATT&CK tags T1158 or T1564; the evolved sample takes `stealth_hidden_extension`. The slot of `console_output` has no related signature, so it receives four random choices (`has_pdb`, `creates_shortcut`, `injection_runpe` and one more), and the evolved sample takes `injection_runpe`. The slot of `ransomware_shadowcopy` keeps its own signature. A sample never contains the same signature twice, and a signature with a blank ID or without defense data stays fixed.
+One evolved sample is built by taking exactly one choice from every slot (Figure 3.8). For example, in the sample with hash 9243f83d2b3eeeac0e34fb414cde8680a0a994f92a0e8fc8ec3589d68e941c1f (Sample01) the slot of `creates_hidden_file` can be filled by itself, `stealth_hiddenfile` or `stealth_hidden_extension`, because these signatures share the ATT&CK tags T1158 or T1564; the evolved sample takes `stealth_hidden_extension`. The slot of `console_output` has no related signature, so it receives four random choices (`has_pdb`, `creates_shortcut`, `injection_runpe` and one more), and the evolved sample takes `injection_runpe`. The slot of `ransomware_shadowcopy` keeps its own signature. A sample never contains the same signature twice, and a signature with a blank ID or without defense data stays fixed.
 
 We use only public tags and invent no labels. Related does not mean equivalent: a shared tag says that two behaviors are linked, not that they do the same thing.
 
 <WorkflowDiagram 
   title="How One Evolved Sample Is Built" 
   figureNumber="Figure 3.8"
-  status="Sample01"
-  caption="How one evolved sample is built (example from Sample01, the hardest sample found). Top: the original signatures; each one is a slot. Middle: the choices of each slot (dashed box): the signature itself and its related signatures, or four random signatures if it has none; the thick box with a tick is the choice taken. Bottom: the evolved sample, one signature per slot. Only 4 of the 26 slots are shown."
+  status="Hash 9243f83d…941c1f"
+  caption="How one evolved sample is built (example from the sample with hash 9243f83d…941c1f, Sample01). Top: the original signatures; each one is a slot. Middle: the choices of each slot (dashed box): the signature itself and its related signatures, or four random signatures if it has none; the thick box with a tick is the choice taken. Bottom: the evolved sample, one signature per slot. Only 4 of the 26 slots are shown."
 >
   <a class="dq-diagram mid" href="/images/attack-evolution-slots.png" target="_blank" rel="noopener noreferrer" aria-label="Open the slot example at full size">
-    <img class="img-light" src="/images/attack-evolution-slots.png" alt="Four slots of Sample01. Slot 1 ransomware_shadowcopy (related through tag T1490): choices ransomware_shadowcopy, ransomware_bcdedit, disables_system_restore; kept. Slot 2 creates_hidden_file (related through T1158 and T1564): choices creates_hidden_file, stealth_hiddenfile, stealth_hidden_extension; swapped to stealth_hidden_extension. Slot 3 ransomware_message (related through E1486): choices ransomware_message, ransomware_files, ransomware_appends_extensions, ransomware_file_moves and one more; swapped to ransomware_appends_extensions. Slot 4 console_output (no related signature, four random choices): console_output, has_pdb, creates_shortcut, injection_runpe and one more; swapped to injection_runpe." loading="lazy" />
-    <img class="img-dark" src="/images/attack-evolution-slots-dark.png" alt="Four slots of Sample01 and the evolved sample (dark version)." loading="lazy" />
+    <img class="img-light" src="/images/attack-evolution-slots.png" alt="Four slots of the sample with hash 9243f83d…941c1f (Sample01). Slot 1 ransomware_shadowcopy (related through tag T1490): choices ransomware_shadowcopy, ransomware_bcdedit, disables_system_restore; kept. Slot 2 creates_hidden_file (related through T1158 and T1564): choices creates_hidden_file, stealth_hiddenfile, stealth_hidden_extension; swapped to stealth_hidden_extension. Slot 3 ransomware_message (related through E1486): choices ransomware_message, ransomware_files, ransomware_appends_extensions, ransomware_file_moves and one more; swapped to ransomware_appends_extensions. Slot 4 console_output (no related signature, four random choices): console_output, has_pdb, creates_shortcut, injection_runpe and one more; swapped to injection_runpe." loading="lazy" />
+    <img class="img-dark" src="/images/attack-evolution-slots-dark.png" alt="Four slots of the sample with hash 9243f83d…941c1f (Sample01) and the evolved sample (dark version)." loading="lazy" />
   </a>
 </WorkflowDiagram>
 
@@ -81,37 +81,31 @@ The attack CCEA is the defense CCEA turned around. Both search with the same rul
 | **When it stops (same rule in both)** | Every choice has been tried at least once and 20 generations have passed without an improvement, or 100 generations are reached. | Same as the defense CCEA. |
 | **Result** | C*: the best defense combination, with its score F*. | A*: the hardest evolved sample, with its best defense C*; and C<sub>0</sub>, the best defense of the original sample. |
 
-The defense CCEA is used unchanged as a subroutine, DefenseCCEA(·): for the sample it is given, it returns the best defense combination C and its score F, and the attack CCEA uses 1 − F as its own score. A sample is harder the lower its F is. Algorithm 2 keeps the hardest evolved sample found so far, A*, together with its score F* and its best defense C*. Notation: s<sub>k</sub> is the k-th signature of the sample h (and the original signature of slot k); S<sub>k</sub> is the set of choices of slot k; a<sub>k</sub> is the choice taken in slot k; A<sub>g</sub> is the evolved sample of generation g and F<sub>g</sub> its score; n counts the generations without a harder sample. The comments name the matching step of Figure 3.7.
+The Defense CCEA is used unchanged as a subroutine, DefenseCCEA(·): for the sample it is given, it returns the best response C*(A) and its score F*(A), and the Attack CCEA uses 1 − F* as its credit. A sample is harder the lower its F* is. Algorithm 2 is the coupled procedure as it appears in the paper; Ω<sub>k</sub> is the set of choices of slot k (the signature itself and its related signatures, or four random signatures), a<sub>k</sub> the choice taken, A<sub>g</sub> the evolved sample of generation g and F<sub>g</sub> its best-response score, and n counts the generations without a harder sample. Line 6 reuses the choice rules of Algorithm 1 ([CCEA](/methodology/ccea/#algorithm)); the public-repository check (step 4 of Figure 3.7) is recorded after line 8 and never changes the search.
 
 ```text
-Algorithm 2: Attack CCEA, evolving one sample h by swapping signatures for related ones
-             (the defense CCEA scores every evolved sample)
-Input:   sample h with signatures s_1..s_N; related-signature graph G;
-         defense CCEA (Algorithm 1, unchanged);
-         p_e = 0.25, p_m = 0.20, τ = 20, δ = 1e-8, G_max = 100  (as in Algorithm 1)
-Output:  hardest evolved sample A*; best defense C_0 for the original sample h;
-         best defense C* for A*
-
-for each s_k:                                          # build the slots
-    S_k ← {s_k} ∪ related(s_k, G)
-    if s_k has no related signature:  S_k ← {s_k} ∪ 4 random signatures
-(C_0, F_0) ← DefenseCCEA(h)                            # step 2: iteration 1
-credit each s_k with 1 − F_0;  A* ← h;  F* ← F_0;  C* ← C_0;  n ← 0
-for g = 1 .. G_max:
-    for each slot k:                                   # step 3: one choice per slot
-        a_k ← untried choice of S_k, else random choice of S_k if rand() < p_e,
-              else best-credited choice of S_k
-        if rand() < p_m and |S_k| > 1:  a_k ← another choice of S_k
-        if a_k is already used in this sample:  a_k ← s_k
-    A_g ← {a_1..a_N}                                   # one evolved sample
-    Lookup(A_g, public repository)                     # step 4: recorded, not used
-    (C_g, F_g) ← DefenseCCEA(A_g); credit each a_k with 1 − F_g     # step 5
-    if F_g < F* − δ:                                   # a harder sample (lower F) was found
-        A*, F*, C* ← A_g, F_g, C_g;  n ← 0
-    else:
-        n ← n + 1
-    if every choice has been tried and n ≥ τ:  break   # step 6: stop rule
-return A*, C_0, C*
+Algorithm 2: Attack–defense co-evolution for sample h
+Input:  slots k = 1,…,N with choice sets Ω_k; dataset D; parameters p_e, p_m, τ, δ, G_max
+Output: hardest evolved sample A* with C*(A*) and F*(A*); C_0 and F_0 for the original sample
+ 1: (C_0, F_0) ← DefenseCCEA(h) ▷ Algorithm 1, original sample
+ 2: A* ← h; F_A ← F_0; C_A ← C_0; n ← 0
+ 3: H(a) ← ∅ for every slot k and every a ∈ Ω_k
+ 4: for g = 1 to G_max do
+ 5:     for k = 1 to N do ▷ attack selection and variation
+ 6:         choose a_k ∈ Ω_k \ {a_1,…,a_(k−1)} by lines 7–11 of Algorithm 1, using the attack credits H(a)
+ 7:     end for
+ 8:     A_g ← (a_1,…,a_N); P_k ← pool of a_k for k = 1,…,N
+ 9:     (C_g, F_g) ← DefenseCCEA(A_g) ▷ best response, Algorithm 1
+10:     for k = 1 to N do ▷ attack credit assignment
+11:         H(a_k) ← H(a_k) ∪ {1 − F_g}
+12:     end for
+13:     if F_g < F_A − δ then
+14:         (A*, C_A, F_A) ← (A_g, C_g, F_g); n ← 0
+15:     else n ← n + 1
+16:     end if
+17:     if every choice has been tried and n ≥ τ then break
+18: end for
+19: return A*, C*(A*) ← C_A, F*(A*) ← F_A, C_0, F_0
 ```
 
 Two simplifications are made on purpose. A signature that is swapped in has no rows in the original sample, so it borrows its defense candidates and severities from one sample of the dataset where it really appears (the donor is drawn once per signature per run); these rows are a stand-in, not a measurement. The defense CCEA is re-run from scratch on every evolved sample with the sample's own seed. In these runs the 32 rows without a `Signature_ID` are kept as fixed slots, so the iteration-1 scores differ slightly from the per-sample defense results (mean 0.789 instead of 0.790).
@@ -128,7 +122,7 @@ A whole-list match is not possible, because real samples in the repository list 
 
 ## Co-Evolution of Attack and Defense
 
-The two CCEAs are coupled through one score: the defense's F is the attack's fitness (1 − F), and the defense is re-optimised against every evolved attack, so each side adapts to the other. The defense restarts from scratch on each evolved sample, so this is alternating co-evolution rather than one shared population. Competitive co-evolution of attack and defense has been used to find network defenses that hold up against changing attacks [27], and the dynamics of evolving attackers and defenders have been studied with evolutionary game theory [5], [28]. Our two CCEAs each follow cooperative co-evolution [17], [29] and are coupled through the score F.
+The two CCEAs pursue opposite goals and are coupled through one score: the Defense CCEA maximises F, the Attack CCEA minimises the best-response score F*(A), and A* = argmin<sub>A</sub> F*(A). The evolved sample goes down to the defense side and the best-response score comes back up, so each side adapts to the other. Each CCEA is cooperative inside [17], [29] and the two are adversarial towards each other. The defense restarts from scratch on each evolved sample, so this is alternating co-evolution rather than one shared population, and F*(A*) is the severity reduction the defense can still guarantee against the hardest sample found. Competitive co-evolution of attack and defense has been used to find network defenses that hold up against changing attacks [27], and the dynamics of evolving attackers and defenders have been studied with evolutionary game theory [5], [28]. See also [Coupling the Attack and Defense Evolutions](/methodology/ccea/#coupling-the-attack-and-defense-evolutions).
 
 The measured results are on the [Results](/evaluation/results/#attack-evolution-results) page.
 

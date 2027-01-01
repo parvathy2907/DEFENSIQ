@@ -11,7 +11,7 @@ import ReferenceItem from '../../../components/ReferenceItem.astro';
   subtitle="Dynamic behavioral execution environment, VirtualBox host-guest isolation architecture, and JSON execution report processing." 
 />
 
-Cuckoo Sandbox is an automated malware-analysis platform that executes suspicious samples in a controlled virtualized environment and collects behavioral evidence for subsequent analysis. In this project, Cuckoo provides the initial evidence used to identify triggered malware signatures and characterize ransomware-related behaviors.
+Cuckoo Sandbox is an automated malware-analysis platform that executes suspicious samples in a controlled virtualized environment and collects behavioral evidence for subsequent analysis [24]. It is widely used for dynamic malware analysis [31], and in the framework it is the malware analysis tool of Block I (Malware Analysis and Knowledge Mapping). In this project, Cuckoo provides the initial evidence used to identify triggered malware signatures and characterize ransomware-related behaviors.
 
 The project uses a host–guest architecture in which the host manages sample submission, scheduling, storage, and reporting, while an isolated guest virtual machine executes the submitted sample. The resulting reports are parsed to extract relevant behavioral information for the subsequent ATT&CK mapping, impact quantification, and defense-optimization stages.
 
@@ -248,6 +248,14 @@ The resulting report therefore represents the behavior observed under the config
     venue="Proc. IEEE 9th Annual Computing and Communication Workshop and Conference (CCWC), Las Vegas, NV, USA" 
     year={2019} 
     doi="10.1109/CCWC.2019.8666454" 
+  />
+  <ReferenceItem 
+    number={31} 
+    authors="S. Jamalpur, Y. S. Navya, P. Raja, G. Tagore, and G. R. K. Rao" 
+    title="Dynamic malware analysis using Cuckoo Sandbox" 
+    venue="Proc. 2nd Int. Conf. Inventive Communication and Computational Technologies (ICICCT), Coimbatore, India" 
+    year={2018} 
+    doi="10.1109/ICICCT.2018.8473346" 
   />
 </div>
 
