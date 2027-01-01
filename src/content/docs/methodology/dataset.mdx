@@ -48,7 +48,7 @@ This classification organizes the malware repository and identifies samples for 
 
 ## Metadata and Data Fields
 
-After sandbox analysis, the generated JSON reports are programmatically parsed to extract relevant metadata and behavioral information.
+After malware analysis in Cuckoo Sandbox, the generated JSON reports are programmatically parsed to extract relevant metadata and behavioral information.
 
 The parser extracts the following information from each report:
 
@@ -104,7 +104,7 @@ The experimental dataset consists of the samples whose analysis reports provide 
 
 ## Dataset Statistics
 
-Approximately 3,000 malware samples were collected. After sandbox analysis, signature extraction, impact quantification and ATT&CK–D3FEND mapping, the samples used for optimization form the **candidate dataset D**: one row (h, σ<sub>k</sub>, d, A<sub>k</sub>) for every sample h, triggered signature σ<sub>k</sub> and candidate defense d, with the signature's impact score A<sub>k</sub>. The current candidate dataset contains **17 samples and 2,823 rows**, of which **2,791 are valid**: 451 signatures (8–55 per sample) and 69–359 candidate rows per sample.
+Approximately 3,000 malware samples were collected. After malware analysis, signature extraction, impact quantification and ATT&CK–D3FEND mapping, the samples used for optimization form the **candidate dataset D**: one row (h, σ<sub>k</sub>, d, A<sub>k</sub>) for every sample h, triggered signature σ<sub>k</sub> and candidate defense d, with the signature's impact score A<sub>k</sub>. The current candidate dataset contains **17 samples and 2,823 rows**, of which **2,791 are valid**: 451 signatures (8–55 per sample) and 69–359 candidate rows per sample.
 
 The following table summarizes the dataset:
 

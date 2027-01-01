@@ -53,7 +53,7 @@ A complete evaluation should report the number of samples per family or class, t
 
 Ransomware behavior evolves over time as threat actors introduce new variants, modify execution sequences, and adopt different evasion or impact techniques. A dataset collected at one point in time may not adequately represent later attack behaviors.
 
-Changes in malware tooling, packing techniques, and execution strategies may also affect the signatures observed during sandbox analysis. The current results should therefore be interpreted in the context of the samples analyzed. Evaluation on subsequently collected samples would help determine whether the framework generalizes to emerging ransomware behavior.
+Changes in malware tooling, packing techniques, and execution strategies may also affect the signatures observed during malware analysis. The current results should therefore be interpreted in the context of the samples analyzed. Evaluation on subsequently collected samples would help determine whether the framework generalizes to emerging ransomware behavior.
 
 ### Source and Acquisition Bias
 
@@ -123,7 +123,7 @@ Future work should assess mapping quality using expert review, documented mappin
 
 The LLM estimates Residual Severity from the structured attack and defense evidence supplied to it. The quality of this estimate therefore depends on the completeness and accuracy of the input information, including the observed behavior, mapped defenses, and available evidence of blocked or surviving attack actions.
 
-If sandbox analysis fails to observe an important action, the model may not have enough evidence to account for it. Similarly, an inaccurate technique mapping or an incomplete description of a defense can affect the resulting estimate.
+If malware analysis in the sandbox fails to observe an important action, the model may not have enough evidence to account for it. Similarly, an inaccurate technique mapping or an incomplete description of a defense can affect the resulting estimate.
 
 The RS value should therefore be interpreted as a model-generated estimate under the supplied evidence, not as ground-truth measurement of the damage that would occur in a production environment.
 

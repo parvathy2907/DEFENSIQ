@@ -1,22 +1,22 @@
 ---
 title: "Evaluation Methodology"
-description: "Stage IV of the framework: the best defense combination found, the Malware Severity Score before and after defenses, comparison with an equal-budget random-search baseline, statistical validation, and evaluation of the residual-severity estimates."
+description: "How the output of the framework is evaluated: the best defense combination found, the Malware Severity Score before and after defenses, comparison with an equal-budget random-search baseline, statistical validation, and evaluation of the residual-severity estimates."
 ---
 
 import PageIntro from '../../../components/PageIntro.astro';
 import DataTable from '../../../components/DataTable.astro';
 
 <PageIntro 
-  subtitle="The evaluation follows the order of the pipeline: first the residual-severity values that feed the optimizer, then the defense combinations the optimizer produces. For each sample, Stage IV reports the best defense combination found, compares the sample's Malware Severity Score before and after the recommended defenses, compares CCEA with an equal-budget random-search baseline on the same inputs, and tests the paired differences statistically."
+  subtitle="The evaluation follows the order of the pipeline: first the residual-severity values that feed the optimizer, then the defense combinations the optimizer produces. For each sample, the output block (Block III) reports the best defense combination found and the severity reduction; the evaluation then compares the sample's Malware Severity Score before and after the recommended defenses, compares CCEA with an equal-budget random-search baseline on the same inputs, and tests the paired differences statistically."
 />
 
 The measured results are on the [Results](/evaluation/results/) page.
 
-## Stage IV Outputs
+## Outputs (Block III)
 
 <DataTable 
   headers={["Output", "Definition", "Purpose"]}
-  caption="Table 4.1: Outputs of Stage IV for each evaluated sample."
+  caption="Table 4.1: Outputs of Block III for each evaluated sample, and the evaluation quantities derived from them."
 >
   <tr>
     <td><strong>Best combination found</strong></td>

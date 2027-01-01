@@ -57,7 +57,7 @@ export default defineConfig({
             { label: 'MITRE ATT&CK Mapping', slug: 'methodology/attack-mapping' },
             { label: 'MITRE D3FEND Mapping', slug: 'methodology/d3fend-mapping' },
             { label: 'Residual Severity (CSV / LLM)', slug: 'methodology/residual-severity' },
-            { label: 'Cooperative Co-Evolutionary Algorithm', slug: 'methodology/ccea' },
+            { label: 'Attack–Defense Co-Evolution (CCEA)', slug: 'methodology/ccea' },
             { label: 'Attack Evolution', slug: 'methodology/attack-evolution' },
           ],
         },

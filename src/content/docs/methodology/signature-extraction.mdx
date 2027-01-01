@@ -25,7 +25,7 @@ The report-processing module reads these JSON files and extracts the fields requ
 
 The processing workflow consists of the following steps:
 
-1. **Load the report:** Read the JSON report generated after sandbox analysis.
+1. **Load the report:** Read the JSON report generated after malware analysis in Cuckoo Sandbox.
 2. **Extract metadata:** Retrieve available timestamps, execution duration, sample identity, platform details, runtime options, and aggregated threat score.
 3. **Retrieve triggered signatures:** Extract the signatures recorded by Cuckoo during the analysis.
 4. **Extract signature attributes:** Obtain available information such as signature name, severity score, and mark count.
@@ -39,7 +39,7 @@ The processing module handles missing fields and incomplete reports explicitly. 
 
 ## Triggered Signatures
 
-For a sample *h*, the parser produces the set of triggered signatures S<sub>h</sub> = \{σ<sub>1</sub>, …, σ<sub>N</sub>\}, together with the API, registry, file and network behaviour recorded in the report. Each σ<sub>k</sub> is then scored for impact and mapped to ATT&CK, mitigations and D3FEND in Stage II.
+For a sample *h*, the parser produces the set of triggered signatures S<sub>h</sub> = \{σ<sub>1</sub>, …, σ<sub>N</sub>\}, together with the API, registry, file and network behaviour recorded in the report. Each σ<sub>k</sub> is then scored for impact and mapped to ATT&CK, mitigations and D3FEND in impact quantification and TTP mapping (Block I).
 
 A triggered signature represents a behavioral pattern identified by Cuckoo during sample analysis. Each signature provides information about a particular activity or condition observed during execution.
 
